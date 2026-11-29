@@ -41,10 +41,6 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-## Deploy ke Vercel
-
-Aplikasi ini dapat dijalankan di Vercel menggunakan Container Runtime (Beta) dan `Dockerfile` di root proyek. Container memakai PHP 8.3 dan Apache dengan document root `public/`. Hubungkan database MySQL eksternal melalui environment variables Vercel. Filesystem container hanya sementara; gunakan layanan eksternal untuk file upload, session, dan cache yang harus bertahan antar-request.
-
 **Default credentials** setelah seeder:
 - Admin: `admin@hotel.com` / `password`
 - Resepsionis: `resepsionis@hotel.com` / `password`

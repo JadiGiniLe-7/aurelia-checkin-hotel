@@ -1,55 +1,24 @@
 FROM php:8.3-apache
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        libcurl4-openssl-dev \
-        libonig-dev \
-        libxml2-dev \
-        libzip-dev \
-        unzip \
-    && docker-php-ext-install -j"$(nproc)" curl mbstring opcache pdo_mysql xml zip \
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev \
+    && docker-php-ext-install pdo_mysql zip intl bcmath opcache \
+    && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-RUN a2enmod rewrite \
-    && sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-available/*.conf \
-    && printf '%s\n' \
-        '<Directory /var/www/html/public>' \
-        '    AllowOverride All' \
-        '    Require all granted' \
-        '</Directory>' \
-        > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri 's#/var/www/html#${APACHE_DOCUMENT_ROOT}#g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
 WORKDIR /var/www/html
-
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY composer.json composer.lock ./
-
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --prefer-dist \
-    --no-progress \
-    --no-scripts
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 
 COPY . .
+RUN composer dump-autoload --optimize --no-dev \
+    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
 
-RUN composer dump-autoload --no-dev --optimize --no-interaction --no-scripts \
-    && php artisan package:discover --ansi \
-    && mkdir -p \
-        /tmp/laravel-storage/app/private \
-        /tmp/laravel-storage/app/public \
-        /tmp/laravel-storage/framework/cache/data \
-        /tmp/laravel-storage/framework/sessions \
-        /tmp/laravel-storage/framework/views \
-        /tmp/laravel-storage/logs \
-        bootstrap/cache \
-    && rm -rf storage \
-    && ln -s /tmp/laravel-storage storage \
-    && chown -R www-data:www-data /tmp/laravel-storage bootstrap/cache
-
-EXPOSE 80
-
-CMD ["apache2-foreground"]
+COPY docker/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+CMD ["start.sh"]
