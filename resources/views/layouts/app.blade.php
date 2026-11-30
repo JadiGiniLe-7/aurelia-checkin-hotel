@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#102A43">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Hotel Check-in Dashboard') — Aurelia</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo.jpeg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +37,7 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="appSidebar">
         <div class="brand">
-            <div class="brand-mark"><i class="bi bi-building"></i></div>
+            <div class="brand-mark brand-mark-logo"><img src="{{ asset('logo.jpeg') }}" alt="Logo Aurelia"></div>
             <div>
                 <p class="brand-name">Aurelia</p>
                 <p class="brand-sub">Hotel Operations</p>
@@ -106,7 +107,7 @@
     <div class="main-zone">
         <div class="mobile-head">
             <div class="brand">
-                <div class="brand-mark"><i class="bi bi-building"></i></div>
+                <div class="brand-mark brand-mark-logo"><img src="{{ asset('logo.jpeg') }}" alt="Logo Aurelia"></div>
                 <div>
                     <p class="brand-name">Aurelia</p>
                     <p class="brand-sub">Hotel Operations</p>

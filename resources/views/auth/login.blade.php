@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#102A43">
     <title>Login — Aurelia Hotel Operations</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('logo.jpeg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -15,7 +16,7 @@
     <main class="login-shell">
         <section class="login-panel">
             <div class="brand">
-                <div class="brand-mark"><i class="bi bi-building"></i></div>
+                <div class="brand-mark brand-mark-logo"><img src="{{ asset('logo.jpeg') }}" alt="Logo Aurelia"></div>
                 <div>
                     <p class="brand-name">Aurelia</p>
                     <p class="brand-sub">Hotel Operations</p>

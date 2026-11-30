@@ -33,7 +33,9 @@ body {
 .login-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(420px, 43%) 1fr; background: #fff; }
 .login-panel { padding: clamp(32px, 6vw, 84px); display: flex; flex-direction: column; justify-content: space-between; position: relative; z-index: 1; }
 .login-brand, .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border-radius: 12px 12px 12px 4px; background: var(--teal); box-shadow: 0 7px 16px rgba(17,124,120,.22); font-size: 18px; flex-shrink: 0; }
+.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border-radius: 12px 12px 12px 4px; background: var(--teal); box-shadow: 0 7px 16px rgba(17,124,120,.22); font-size: 18px; flex-shrink: 0; overflow: hidden; }
+.brand-mark.brand-mark-logo { background: #fff; padding: 3px; border: 1px solid #e7edf2; }
+.brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .brand-name { margin: 0; color: var(--navy); font-family: "Playfair Display", Georgia, serif; font-size: 21px; line-height: 1; letter-spacing: -.02em; font-weight: 700; }
 .brand-sub { margin: 3px 0 0; color: #7b8794; font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
 .login-form-wrap { width: 100%; max-width: 400px; margin: 44px auto; }
@@ -149,6 +151,7 @@ body {
 .sidebar .brand-name { color: #fff; font-size: 20px; }
 .sidebar .brand-sub { color: #9db1c3; }
 .sidebar .brand-mark { color: #d9fbf5; background: #1c7776; }
+.sidebar .brand-mark.brand-mark-logo { background: #fff; border-color: rgba(255,255,255,.18); }
 .nav-label { margin: 26px 11px 8px; color: #7891a8; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .nav-list { display: grid; gap: 3px; }
 .nav-item {
