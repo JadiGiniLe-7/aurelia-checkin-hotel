@@ -11,6 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/aurelia.css') }}">
+    <script>
+        document.documentElement.classList.add('anim-pending');
+        if (localStorage.getItem('aurelia_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
 </head>
 <body>
     <main class="login-shell">
@@ -78,5 +84,15 @@
             </div>
         </aside>
     </main>
+    <script>
+        (function () {
+            function revealPage() {
+                document.documentElement.classList.remove('anim-pending');
+                document.body.classList.add('page-loaded');
+            }
+            window.addEventListener('load', revealPage);
+            setTimeout(revealPage, 800);
+        })();
+    </script>
 </body>
 </html>

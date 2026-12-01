@@ -20,10 +20,27 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
     <!-- Aurelia UI -->
     <link rel="stylesheet" href="{{ asset('css/aurelia.css') }}">
+    <script>
+        document.documentElement.classList.add('anim-pending');
+        if (localStorage.getItem('aurelia_sidebar_hidden') === '1') {
+            document.documentElement.classList.add('sidebar-hidden-init');
+        }
+        if (localStorage.getItem('aurelia_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <!-- CDN ChartJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.6.2/chart.umd.min.js"></script>
 
     @stack('styles')
 </head>
 <body>
+<script>
+    if (document.documentElement.classList.contains('sidebar-hidden-init')) {
+        document.body.classList.add('sidebar-hidden');
+        document.documentElement.classList.remove('sidebar-hidden-init');
+    }
+</script>
 @php
     $user = auth()->user();
     $nameParts = preg_split('/\s+/', trim($user->name));
@@ -33,6 +50,7 @@
 
 <div class="app-shell">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="sidebar-hover-zone" id="sidebarHoverZone"></div>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="appSidebar">
@@ -119,8 +137,13 @@
         </div>
 
         <header class="topbar">
-            <div class="topbar-context">
-                <strong>Hotel Aurelia</strong> &nbsp;/&nbsp; @yield('page-title', 'Dashboard')
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="icon-button" id="sidebarToggleBtn" aria-label="Toggle Sidebar" title="Sembunyikan / Tampilkan Sidebar">
+                    <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+                <div class="topbar-context">
+                    <strong>Hotel Aurelia</strong> &nbsp;/&nbsp; @yield('page-title', 'Dashboard')
+                </div>
             </div>
             <div class="topbar-actions">
                 <span class="role-chip">{{ $roleName }}</span>
@@ -129,6 +152,9 @@
                     <span>{{ $user->name }}</span>
                     <i class="bi bi-chevron-down" style="font-size:12px;"></i>
                 </a>
+                <button type="button" class="icon-button" id="themeToggleBtn" aria-label="Toggle Mode Gelap" title="Mode Gelap / Terang">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
             </div>
         </header>
 
@@ -159,6 +185,81 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+    // Float-in animation when page finishes loading
+    (function () {
+        function revealPage() {
+            document.documentElement.classList.remove('anim-pending');
+            document.body.classList.add('page-loaded');
+        }
+        window.addEventListener('load', revealPage);
+        setTimeout(revealPage, 800);
+    })();
+
+    // Dark mode toggle
+    (function () {
+        const themeBtn = document.getElementById('themeToggleBtn');
+
+        function updateThemeIcon() {
+            const icon = themeBtn?.querySelector('i');
+            if (!icon) return;
+            const isDark = document.documentElement.classList.contains('dark');
+            icon.className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
+        }
+        updateThemeIcon();
+
+        themeBtn?.addEventListener('click', function () {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('aurelia_theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        });
+    })();
+
+    // Desktop sidebar toggle & left-edge hover reveal
+    (function () {
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+        const sidebar = document.getElementById('appSidebar');
+        const hoverZone = document.getElementById('sidebarHoverZone');
+        let hideTimer = null;
+
+        function updateToggleIcon() {
+            const icon = toggleBtn?.querySelector('i');
+            if (!icon) return;
+            const hidden = document.body.classList.contains('sidebar-hidden');
+            icon.className = hidden ? 'bi bi-layout-sidebar' : 'bi bi-layout-sidebar-inset';
+        }
+        updateToggleIcon();
+
+        toggleBtn?.addEventListener('click', function () {
+            const isHidden = document.body.classList.toggle('sidebar-hidden');
+            document.body.classList.remove('sidebar-peek');
+            localStorage.setItem('aurelia_sidebar_hidden', isHidden ? '1' : '0');
+            updateToggleIcon();
+        });
+
+        function showPeek() {
+            if (!document.body.classList.contains('sidebar-hidden')) return;
+            clearTimeout(hideTimer);
+            document.body.classList.add('sidebar-peek');
+        }
+
+        function scheduleHidePeek() {
+            if (!document.body.classList.contains('sidebar-hidden')) return;
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => {
+                document.body.classList.remove('sidebar-peek');
+            }, 140);
+        }
+
+        hoverZone?.addEventListener('mouseenter', showPeek);
+        document.addEventListener('mousemove', function (e) {
+            if (window.innerWidth > 850 && document.body.classList.contains('sidebar-hidden') && e.clientX <= 8) {
+                showPeek();
+            }
+        });
+        sidebar?.addEventListener('mouseenter', showPeek);
+        sidebar?.addEventListener('mouseleave', scheduleHidePeek);
+    })();
+
     // Mobile sidebar toggle
     document.getElementById('mobileMenuBtn')?.addEventListener('click', function () {
         document.getElementById('appSidebar')?.classList.toggle('open');

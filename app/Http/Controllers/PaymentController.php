@@ -37,7 +37,19 @@ class PaymentController extends Controller
                 ->rawColumns(['status_badge', 'action'])
                 ->make(true);
         }
-        return view('payments.index');
+        $paidPayments = Payment::where('status', 'paid')
+            ->orderBy('payment_date')
+            ->get(['amount', 'payment_date']);
+
+        $groupedRevenue = $paidPayments->groupBy(fn($p) => $p->payment_date->format('Y-m'));
+
+        $revenueChart = [
+            'labels' => $groupedRevenue->map(fn($items) => $items->first()->payment_date->translatedFormat('M Y'))->values(),
+            'values' => $groupedRevenue->map(fn($items) => (float) $items->sum('amount'))->values(),
+            'total'  => (float) $paidPayments->sum('amount'),
+        ];
+
+        return view('payments.index', compact('revenueChart'));
     }
 
     public function create(Request $request)
