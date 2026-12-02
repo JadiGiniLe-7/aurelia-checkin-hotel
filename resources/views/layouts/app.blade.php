@@ -91,6 +91,9 @@
             <a href="{{ route('room-types.index') }}" class="nav-item @active('room-types*')">
                 <i class="bi bi-tags"></i><span>Tipe Kamar</span>
             </a>
+            <a href="{{ route('facilities.index') }}" class="nav-item @active('facilities*')">
+                <i class="bi bi-stars"></i><span>Fasilitas</span>
+            </a>
             @endrole
         </nav>
 

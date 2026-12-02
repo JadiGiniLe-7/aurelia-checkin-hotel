@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Room extends Model
@@ -20,6 +21,17 @@ class Room extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'id_room', 'id_room');
+    }
+
+    public function facilities(): BelongsToMany
+    {
+        return $this->belongsToMany(Facility::class, 'room_facilities', 'id_room', 'id_facility')
+            ->withTimestamps();
+    }
+
+    public function roomFacilities(): HasMany
+    {
+        return $this->hasMany(RoomFacility::class, 'id_room', 'id_room');
     }
 
     public function isAvailable(): bool

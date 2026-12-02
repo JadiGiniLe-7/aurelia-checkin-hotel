@@ -33,11 +33,18 @@
             <div class="summary-row"><span>Dicatat oleh</span><strong>{{ $payment->user->name }}</strong></div>
         </div>
 
-        @if($payment->status === 'pending')
-        <div class="d-flex gap-2 mt-4 pt-3 border-top">
-            <button class="button button-primary btn-verify" data-id="{{ $payment->id_payment }}">
-                <i class="bi bi-check-circle"></i> Verifikasi Pembayaran
-            </button>
+        @if($payment->status === 'pending' || $payment->status === 'paid')
+        <div class="d-flex gap-2 mt-4 pt-3 border-top flex-wrap">
+            @if($payment->status === 'pending')
+                <button class="button button-primary btn-verify" data-id="{{ $payment->id_payment }}">
+                    <i class="bi bi-check-circle"></i> Verifikasi Pembayaran
+                </button>
+            @endif
+            @if($payment->status === 'paid')
+                <a href="{{ route('payments.receipt', $payment->id_payment) }}" class="button button-primary">
+                    <i class="bi bi-file-earmark-pdf"></i> Unduh Bukti Pembayaran (PDF)
+                </a>
+            @endif
         </div>
         @endif
     </div>

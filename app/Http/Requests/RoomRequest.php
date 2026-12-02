@@ -15,6 +15,8 @@ class RoomRequest extends FormRequest
             'room_number'  => 'required|string|max:20|unique:rooms,room_number,' . $roomId . ',id_room',
             'id_room_type' => 'required|exists:room_types,id_room_type',
             'status'       => 'required|in:available,occupied,maintenance',
+            'facilities'   => 'nullable|array',
+            'facilities.*' => 'exists:facilities,id_facility',
         ];
     }
 

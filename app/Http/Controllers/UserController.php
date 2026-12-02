@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Http\Requests\UserRequest;
-use Yajra\DataTables\Facades\DataTables;
-use Spatie\Permission\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+use Yajra\DataTables\Facades\DataTables;
 
 class UserController extends Controller
 {
@@ -70,7 +71,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        abort_if($user->id === auth()->id(), 422, 'Tidak dapat menghapus akun sendiri.');
+        abort_if($user->getAuthIdentifier() === Auth::user()?->getAuthIdentifier(), 422, 'Tidak dapat menghapus akun sendiri.');
         $user->delete();
         return response()->json(['message' => 'User berhasil dihapus.']);
     }

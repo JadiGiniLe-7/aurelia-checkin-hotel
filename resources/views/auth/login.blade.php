@@ -72,7 +72,7 @@
         </section>
 
         <aside class="login-visual">
-            <img src="{{ asset('ellemariekyllo_pindown.io_1795678605.jpg') }}" alt="Visual login" class="visual-image">
+            <img src="{{ asset('resort.jpg') }}" alt="Visual login" class="visual-image">
             <div class="visual-content">
                 <p class="eyebrow" style="color: #d8b574;">Aurelia Hotel</p>
                 <h2>Every stay begins with a seamless welcome.</h2>

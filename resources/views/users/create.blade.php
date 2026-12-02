@@ -33,7 +33,7 @@
                 <select name="role" class="form-select">
                     @foreach($roles as $role)
                         <option value="{{ $role->name }}"
-                            {{ old('role', $user->getRoleNames()->first() ?? '') === $role->name ? 'selected' : '' }}>
+                            {{ old('role', isset($user) ? $user->getRoleNames()->first() : '') === $role->name ? 'selected' : '' }}>
                             {{ ucfirst($role->name) }}
                         </option>
                     @endforeach

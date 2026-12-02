@@ -723,6 +723,22 @@ html.dark .dataTables_wrapper .dataTables_length select {
   color: #e2e8f0;
 }
 
+html.dark #guest-info {
+  background-color: #112131 !important;
+  border: 1px solid #1e3247;
+  color: #e2e8f0;
+}
+
+html.dark #guest-info .guest-item {
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+html.dark #guest-info .guest-item:hover {
+  background-color: #16293c;
+  color: #f8fafc;
+}
+
 html.dark .form-label,
 html.dark .field label {
   color: #cbd5e1;

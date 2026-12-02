@@ -85,5 +85,7 @@ class DatabaseSeeder extends Seeder
         foreach ($roomData as $rd) {
             Room::firstOrCreate(['room_number' => $rd['room_number']], $rd);
         }
+
+        $this->call(FacilitySeeder::class);
     }
 }

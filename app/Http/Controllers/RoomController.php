@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Facility;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Http\Requests\RoomRequest;
@@ -28,13 +29,15 @@ class RoomController extends Controller
                     return "<span class='badge bg-{$color}'>" . e(StatusLabel::format($r->status)) . '</span>';
                 })
                 ->addColumn('action', function ($r) {
-                    $edit = auth()->user()->can('rooms.edit')
+                    $user = request()->user();
+                    $detail = "<a href='".route('rooms.show', $r->id_room)."' class='btn btn-sm btn-info'>Detail</a>";
+                    $edit = $user?->can('rooms.edit')
                         ? "<a href='".route('rooms.edit', $r->id_room)."' class='btn btn-sm btn-warning'>Edit</a>"
                         : '';
-                    $del = auth()->user()->can('rooms.delete')
+                    $del = $user?->can('rooms.delete')
                         ? "<button class='btn btn-sm btn-danger btn-delete' data-id='{$r->id_room}'>Hapus</button>"
                         : '';
-                    return $edit . ' ' . $del;
+                    return trim($detail . ' ' . $edit . ' ' . $del);
                 })
                 ->rawColumns(['status_badge', 'action'])
                 ->make(true);
@@ -47,24 +50,50 @@ class RoomController extends Controller
     public function create()
     {
         $roomTypes = RoomType::all();
-        return view('rooms.create', compact('roomTypes'));
+        $facilities = Facility::orderBy('name')->get();
+        return view('rooms.create', compact('roomTypes', 'facilities'));
     }
 
     public function store(RoomRequest $request)
     {
-        Room::create($request->validated());
+        $data = $request->validated();
+        $facilityIds = $data['facilities'] ?? [];
+        unset($data['facilities']);
+
+        $room = Room::create($data);
+        $room->facilities()->sync($facilityIds);
+
         return redirect()->route('rooms.index')->with('success', 'Kamar berhasil ditambahkan.');
+    }
+
+    public function show(Room $room)
+    {
+        $room->load([
+            'roomType',
+            'roomFacilities.facility',
+            'bookings' => fn($q) => $q->with('guest')->latest()->take(5),
+        ]);
+
+        return view('rooms.show', compact('room'));
     }
 
     public function edit(Room $room)
     {
+        $room->load('facilities');
         $roomTypes = RoomType::all();
-        return view('rooms.edit', compact('room', 'roomTypes'));
+        $facilities = Facility::orderBy('name')->get();
+        return view('rooms.edit', compact('room', 'roomTypes', 'facilities'));
     }
 
     public function update(RoomRequest $request, Room $room)
     {
-        $room->update($request->validated());
+        $data = $request->validated();
+        $facilityIds = $data['facilities'] ?? [];
+        unset($data['facilities']);
+
+        $room->update($data);
+        $room->facilities()->sync($facilityIds);
+
         return redirect()->route('rooms.index')->with('success', 'Kamar berhasil diperbarui.');
     }
 

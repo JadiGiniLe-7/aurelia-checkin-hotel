@@ -6,6 +6,7 @@ use App\Models\Payment;
 use App\Models\Booking;
 use App\Http\Requests\PaymentRequest;
 use App\Support\StatusLabel;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Http\Request;
 
@@ -65,7 +66,7 @@ class PaymentController extends Controller
         $booking = Booking::where('booking_code', $data['booking_code'])->firstOrFail();
         unset($data['booking_code']);
         $data['id_booking'] = $booking->id_booking;
-        $data['id_user'] = auth()->id();
+        $data['id_user'] = $request->user()->id;
 
         $payment = Payment::create($data);
 
@@ -88,5 +89,18 @@ class PaymentController extends Controller
         abort_if($payment->status !== 'pending', 422, 'Pembayaran sudah diproses.');
         $payment->update(['status' => 'paid']);
         return response()->json(['message' => 'Pembayaran berhasil diverifikasi.']);
+    }
+
+    public function receipt(Payment $payment)
+    {
+        abort_if($payment->status !== 'paid', 403, 'Bukti pembayaran hanya tersedia untuk transaksi yang sudah lunas.');
+
+        $payment->load(['booking.guest', 'booking.room.roomType', 'user']);
+
+        $pdf = Pdf::loadView('payments.receipt', compact('payment'))
+            ->setPaper('a4', 'portrait');
+
+        $filename = 'Bukti-Pembayaran-' . $payment->booking->booking_code . '.pdf';
+        return $pdf->download($filename);
     }
 }

@@ -29,7 +29,7 @@
                 @error('id_room_type')<div class="text-danger small">{{ $message }}</div>@enderror
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label class="form-label fw-semibold">Status *</label>
                 <select name="status" class="form-select">
                     <option value="available" {{ old('status', $room->status ?? 'available') === 'available' ? 'selected' : '' }}>Available</option>
@@ -37,6 +37,31 @@
                     <option value="maintenance" {{ old('status', $room->status ?? '') === 'maintenance' ? 'selected' : '' }}>Maintenance</option>
                 </select>
                 @error('status')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+
+            @php
+                $selectedFacilities = old('facilities', isset($room) ? $room->facilities->pluck('id_facility')->toArray() : []);
+            @endphp
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Fasilitas Kamar</label>
+                @if($facilities->isEmpty())
+                    <div class="text-muted small">Belum ada data fasilitas. Tambahkan terlebih dahulu di menu Fasilitas.</div>
+                @else
+                    <div class="row g-2 mt-1">
+                        @foreach($facilities as $facility)
+                        <div class="col-6">
+                            <label class="d-flex align-items-center gap-2 p-2 rounded border" style="cursor:pointer;border-color:var(--line) !important;">
+                                <input type="checkbox" name="facilities[]" value="{{ $facility->id_facility }}"
+                                       {{ in_array($facility->id_facility, $selectedFacilities) ? 'checked' : '' }}
+                                       style="accent-color:var(--teal);width:16px;height:16px;">
+                                <i class="bi {{ $facility->icon ?: 'bi-check2-circle' }}" style="color:var(--teal);"></i>
+                                <span class="small fw-semibold">{{ $facility->name }}</span>
+                            </label>
+                        </div>
+                        @endforeach
+                    </div>
+                @endif
+                @error('facilities')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
 
             <div class="d-flex gap-2">

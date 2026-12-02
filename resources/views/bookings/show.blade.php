@@ -87,6 +87,11 @@
                             <i class="bi bi-check-circle"></i> Verifikasi Pembayaran
                         </button>
                     @endif
+                    @if($booking->payment->status === 'paid')
+                        <a href="{{ route('payments.receipt', $booking->payment->id_payment) }}" class="button button-primary button-wide">
+                            <i class="bi bi-file-earmark-pdf"></i> Unduh Bukti Pembayaran (PDF)
+                        </a>
+                    @endif
                 @else
                     <div class="info-callout mb-3">
                         <i class="bi bi-info-circle"></i>

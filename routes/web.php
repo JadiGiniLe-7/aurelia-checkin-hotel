@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\RoomTypeController;
 use App\Http\Controllers\GuestController;
@@ -9,10 +10,11 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Redirect root to dashboard or login
-Route::get('/', fn() => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
+Route::get('/', fn() => redirect()->route(Auth::check() ? 'dashboard' : 'login'));
 
 // Auth routes
 Route::middleware('guest')->group(function () {
@@ -28,8 +30,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Rooms
-    Route::resource('rooms', RoomController::class)->except(['show']);
+    Route::resource('rooms', RoomController::class);
     Route::resource('room-types', RoomTypeController::class)->except(['show'])
+        ->middleware('role:admin');
+    Route::resource('facilities', FacilityController::class)->except(['show'])
         ->middleware('role:admin');
 
     // Guests
@@ -45,6 +49,7 @@ Route::middleware(['auth'])->group(function () {
     // Payments
     Route::resource('payments', PaymentController::class)->only(['index', 'create', 'store', 'show']);
     Route::patch('payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
+    Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
 
     // Users (admin only - middleware inside controller)
     Route::resource('users', UserController::class)->except(['show']);

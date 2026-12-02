@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BookingRequest;
 use App\Models\Booking;
 use App\Models\Guest;
 use App\Models\Room;
-use App\Http\Requests\BookingRequest;
 use App\Support\StatusLabel;
-use Yajra\DataTables\Facades\DataTables;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Yajra\DataTables\Facades\DataTables;
 
 class BookingController extends Controller
 {
@@ -54,14 +55,14 @@ class BookingController extends Controller
 
     public function create()
     {
-        $rooms = Room::with('roomType')->where('status', 'available')->get();
+        $rooms = Room::with(['roomType', 'facilities'])->where('status', 'available')->get();
         return view('bookings.create', compact('rooms'));
     }
 
     public function store(BookingRequest $request)
     {
         $data = $request->validated();
-        $data['id_user'] = auth()->id();
+        $data['id_user'] = Auth::id();
 
         // Calculate total price
         $room = Room::with('roomType')->findOrFail($data['id_room']);

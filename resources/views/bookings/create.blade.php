@@ -26,12 +26,19 @@
                     @foreach($rooms as $room)
                         <option value="{{ $room->id_room }}"
                             data-price="{{ $room->roomType->price_per_night }}"
-                            {{ old('id_room') == $room->id_room ? 'selected' : '' }}>
+                            data-facilities='@json($room->facilities->map(fn($f) => ["name" => $f->name, "icon" => $f->icon ?: "bi-check2-circle"])->values())'
+                            {{ old('id_room', request('room_id')) == $room->id_room ? 'selected' : '' }}>
                             {{ $room->room_number }} - {{ $room->roomType->name }}
                             (Rp {{ number_format($room->roomType->price_per_night, 0, ',', '.') }}/malam)
                         </option>
                     @endforeach
                 </select>
+                <div id="room-facilities-preview" class="mt-2 d-none">
+                    <div class="info-callout flex-column gap-2">
+                        <div class="fw-semibold" style="font-size:12px;"><i class="bi bi-stars me-1"></i> Fasilitas Kamar:</div>
+                        <div id="room-facilities-list" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
                 @error('id_room')<div class="text-danger small">{{ $message }}</div>@enderror
             </div>
 
@@ -88,6 +95,26 @@ function updatePrice() {
     $('#price-preview').addClass('d-none');
 }
 $('#room-select, #check_in, #check_out').on('change', updatePrice);
+
+// Live room facilities preview
+function updateFacilitiesPreview() {
+    const raw = $('#room-select option:selected').attr('data-facilities');
+    if (!raw) {
+        $('#room-facilities-preview').addClass('d-none');
+        return;
+    }
+    const list = JSON.parse(raw);
+    if (!list.length) {
+        $('#room-facilities-list').html('<span class="text-muted small">Belum ada fasilitas terdaftar.</span>');
+    } else {
+        $('#room-facilities-list').html(list.map(f =>
+            `<span class="badge bg-info"><i class="bi ${f.icon} me-1"></i>${f.name}</span>`
+        ).join(''));
+    }
+    $('#room-facilities-preview').removeClass('d-none');
+}
+$('#room-select').on('change', updateFacilitiesPreview);
+updateFacilitiesPreview();
 
 // Guest autocomplete
 let searchTimer;
