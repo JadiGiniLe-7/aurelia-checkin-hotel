@@ -186,7 +186,10 @@ body {
   padding: clamp(4px, 1.7vh, 13px) 10px;
   margin: clamp(4px, 1.8vh, 14px) 0 clamp(2px, .8vh, 6px);
   border-top: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px;
+  transition: background .16s var(--ease-out), color .16s var(--ease-out);
 }
+.sidebar-user:hover { color: #fff; background: rgba(255,255,255,.07); }
 .avatar {
   width: 32px;
   height: 32px;

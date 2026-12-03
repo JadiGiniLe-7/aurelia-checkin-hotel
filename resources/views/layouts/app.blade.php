@@ -150,11 +150,6 @@
             </div>
             <div class="topbar-actions">
                 <span class="role-chip">{{ $roleName }}</span>
-                <a href="{{ route('profile.show') }}" class="profile-mini text-decoration-none">
-                    <span class="avatar">{{ $initials }}</span>
-                    <span>{{ $user->name }}</span>
-                    <i class="bi bi-chevron-down" style="font-size:12px;"></i>
-                </a>
                 <button type="button" class="icon-button" id="themeToggleBtn" aria-label="Toggle Mode Gelap" title="Mode Gelap / Terang">
                     <i class="bi bi-moon-stars"></i>
                 </button>
