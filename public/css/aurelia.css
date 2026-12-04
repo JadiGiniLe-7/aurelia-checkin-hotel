@@ -445,6 +445,7 @@ body {
   font-size: 13.5px;
   color: #21364a;
 }
+#history-month-select, #history-year-select, #chart-month-select, #chart-year-select { padding-right: 2.25rem; }
 .form-control:focus, .form-select:focus {
   border-color: var(--teal);
   box-shadow: 0 0 0 4px rgba(17,124,120,.10);

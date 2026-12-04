@@ -10,16 +10,34 @@
     </div>
 </div>
 
+@php
+    $monthNames = [
+        '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+        '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+        '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+    ];
+@endphp
+
 {{-- History Pembayaran + Filter Per Bulan --}}
 <div class="card">
     <div class="card-heading flex-wrap">
         <div>
             <h2>Riwayat Pembayaran</h2>
-            <p>Filter riwayat transaksi berdasarkan bulan pembayaran.</p>
+            <p>Filter riwayat transaksi berdasarkan bulan dan tahun pembayaran.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <label for="history-month-filter" class="small text-muted mb-0">Filter Bulan:</label>
-            <input type="month" id="history-month-filter" class="form-control form-control-sm" style="width:auto;">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="small text-muted">Filter:</span>
+            <select id="history-month-select" class="form-select form-select-sm" style="width:auto;" aria-label="Pilih Bulan">
+                <option value="">Semua Bulan</option>
+                @foreach($monthNames as $num => $name)
+                    <option value="{{ $num }}">{{ $name }}</option>
+                @endforeach
+            </select>
+            <select id="history-year-select" class="form-select form-select-sm" style="width:auto;" aria-label="Pilih Tahun">
+                @foreach($availableYears as $yr)
+                    <option value="{{ $yr }}" {{ $yr == now()->year ? 'selected' : '' }}>{{ $yr }}</option>
+                @endforeach
+            </select>
             <button type="button" id="reset-history-filter" class="button button-secondary" style="min-height:32px;padding:0 12px;font-size:12px;">
                 Semua
             </button>
@@ -44,9 +62,19 @@
             <p>Akumulasi pembayaran berstatus lunas. Pilih bulan untuk melihat rincian harian.</p>
         </div>
         <div class="d-flex align-items-center gap-3 flex-wrap">
-            <div class="d-flex align-items-center gap-2">
-                <label for="chart-month-filter" class="small text-muted mb-0">Filter Bulan:</label>
-                <input type="month" id="chart-month-filter" class="form-control form-control-sm" style="width:auto;">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="small text-muted">Filter:</span>
+                <select id="chart-month-select" class="form-select form-select-sm" style="width:auto;" aria-label="Pilih Bulan Grafik">
+                    <option value="">Semua Bulan</option>
+                    @foreach($monthNames as $num => $name)
+                        <option value="{{ $num }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+                <select id="chart-year-select" class="form-select form-select-sm" style="width:auto;" aria-label="Pilih Tahun Grafik">
+                    @foreach($availableYears as $yr)
+                        <option value="{{ $yr }}" {{ $yr == now()->year ? 'selected' : '' }}>{{ $yr }}</option>
+                    @endforeach
+                </select>
                 <button type="button" id="reset-chart-filter" class="button button-secondary" style="min-height:32px;padding:0 12px;font-size:12px;">
                     Semua
                 </button>
@@ -111,7 +139,9 @@ const paymentsTable = $('#payments-table').DataTable({
     ajax: {
         url: '{{ route('payments.index') }}',
         data: function (d) {
-            d.month = $('#history-month-filter').val();
+            const m = $('#history-month-select').val();
+            const y = $('#history-year-select').val();
+            d.month = (m && y) ? (y + '-' + m) : '';
         }
     },
     columns: [
@@ -122,11 +152,11 @@ const paymentsTable = $('#payments-table').DataTable({
     language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/id.json' }
 });
 
-$('#history-month-filter').on('change', function () {
+$('#history-month-select, #history-year-select').on('change', function () {
     paymentsTable.ajax.reload();
 });
 $('#reset-history-filter').on('click', function () {
-    $('#history-month-filter').val('');
+    $('#history-month-select').val('');
     paymentsTable.ajax.reload();
 });
 
@@ -223,11 +253,13 @@ function updateRevenueChart(monthVal) {
     });
 }
 
-$('#chart-month-filter').on('change', function () {
-    updateRevenueChart($(this).val());
+$('#chart-month-select, #chart-year-select').on('change', function () {
+    const m = $('#chart-month-select').val();
+    const y = $('#chart-year-select').val();
+    updateRevenueChart((m && y) ? (y + '-' + m) : '');
 });
 $('#reset-chart-filter').on('click', function () {
-    $('#chart-month-filter').val('');
+    $('#chart-month-select').val('');
     updateRevenueChart('');
 });
 </script>

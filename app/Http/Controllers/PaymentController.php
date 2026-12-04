@@ -65,7 +65,18 @@ class PaymentController extends Controller
             ])
             ->values();
 
-        return view('payments.index', compact('revenueChart', 'yearlyRecap'));
+        $availableYears = Payment::selectRaw('YEAR(payment_date) as yr')
+            ->distinct()
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->filter()
+            ->values();
+
+        if ($availableYears->isEmpty()) {
+            $availableYears = collect([(int) now()->format('Y')]);
+        }
+
+        return view('payments.index', compact('revenueChart', 'yearlyRecap', 'availableYears'));
     }
 
     private function buildRevenueChart($paidPayments, ?string $chartMonth): array
