@@ -2,20 +2,29 @@
 @section('title', 'Buat Pemesanan')
 @section('page-title', 'Buat Pemesanan Baru')
 
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css">
+@endpush
+
 @section('content')
 <div class="card border-0 shadow-sm" style="max-width:720px">
     <div class="card-body">
         <form action="{{ route('bookings.store') }}" method="POST">
             @csrf
 
-            {{-- Cari Tamu --}}
+            {{-- Pilih Tamu (Dropdown Select + Search Box) --}}
             <div class="mb-3">
-                <label class="form-label fw-semibold">Tamu <span class="text-danger">*</span></label>
-                <input type="text" id="guest-search" class="form-control" placeholder="Cari nama / NIK tamu...">
-                <input type="hidden" name="id_guest" id="id_guest">
-                <div id="guest-info" class="mt-2 p-2 bg-light rounded d-none small"></div>
-                <div class="form-text">Ketik min 3 karakter untuk mencari tamu terdaftar.</div>
-                @error('id_guest')<div class="text-danger small">{{ $message }}</div>@enderror
+                <label for="id_guest" class="form-label fw-semibold">Tamu <span class="text-danger">*</span></label>
+                <select name="id_guest" id="id_guest" class="form-select">
+                    <option value="">-- Pilih atau cari nama / NIK tamu --</option>
+                    @foreach($guests as $guest)
+                        <option value="{{ $guest->id_guest }}" {{ old('id_guest') == $guest->id_guest ? 'selected' : '' }}>
+                            {{ $guest->name }} (NIK: {{ $guest->nik }}{{ $guest->phone ? ' · ' . $guest->phone : '' }})
+                        </option>
+                    @endforeach
+                </select>
+                @error('id_guest')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
 
             {{-- Pilih Kamar --}}
@@ -78,7 +87,15 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+// Searchable Guest Dropdown
+$('#id_guest').select2({
+    theme: 'bootstrap-5',
+    placeholder: '-- Pilih atau cari nama / NIK tamu --',
+    allowClear: true,
+    width: '100%'
+});
 // Live price preview
 function updatePrice() {
     const price = parseFloat($('#room-select option:selected').data('price')) || 0;
@@ -115,28 +132,5 @@ function updateFacilitiesPreview() {
 }
 $('#room-select').on('change', updateFacilitiesPreview);
 updateFacilitiesPreview();
-
-// Guest autocomplete
-let searchTimer;
-$('#guest-search').on('input', function () {
-    clearTimeout(searchTimer);
-    const q = $(this).val();
-    if (q.length < 3) return;
-    searchTimer = setTimeout(() => {
-        $.get('{{ route('guests.search') }}', { q }, function (data) {
-            const list = data.map(g =>
-                `<div class="guest-item p-1 cursor-pointer" data-id="${g.id}" data-name="${g.name}" data-nik="${g.nik}">
-                    <strong>${g.name}</strong> <span class="text-muted">(NIK: ${g.nik})</span>
-                </div>`
-            ).join('');
-            $('#guest-info').html(list || '<span class="text-muted">Tamu tidak ditemukan.</span>').removeClass('d-none');
-        });
-    }, 300);
-});
-$(document).on('click', '.guest-item', function () {
-    $('#id_guest').val($(this).data('id'));
-    $('#guest-search').val($(this).data('name'));
-    $('#guest-info').html('<i class="bi bi-check-circle text-success"></i> ' + $(this).data('name') + ' (NIK: ' + $(this).data('nik') + ')');
-});
 </script>
 @endpush

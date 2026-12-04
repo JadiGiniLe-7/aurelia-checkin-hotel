@@ -6,7 +6,7 @@
 <div class="page-heading">
     <div>
         <h1>{{ $guest->name }}</h1>
-        <p>Profil tamu &amp; riwayat pemesanan kamar.</p>
+        <p>Profil tamu & riwayat pemesanan kamar.</p>
     </div>
     <a href="{{ route('guests.index') }}" class="button button-secondary">
         <i class="bi bi-arrow-left"></i> Kembali

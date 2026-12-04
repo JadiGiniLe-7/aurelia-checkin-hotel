@@ -151,7 +151,7 @@
                     <span class="quick-icon"><i class="bi bi-calendar-plus"></i></span>
                     <span>
                         <strong>Buat Pemesanan</strong>
-                        <span>Proses reservasi &amp; check-in</span>
+                        <span>Proses reservasi & check-in</span>
                     </span>
                 </a>
                 <a href="{{ route('bookings.index') }}" class="quick-action">

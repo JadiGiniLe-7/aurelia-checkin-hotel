@@ -793,3 +793,27 @@ html.dark .login-panel {
 }
 html.dark .login-title { color: #f1f5f9; }
 html.dark .login-copy { color: #94a3b8; }
+
+/* Dark Mode Select2 */
+html.dark .select2-container--bootstrap-5 .select2-selection {
+  background-color: #0d1a27;
+  border-color: #243b53;
+  color: #e2e8f0;
+}
+html.dark .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+  color: #e2e8f0;
+}
+html.dark .select2-container--bootstrap-5 .select2-dropdown {
+  background-color: #112131;
+  border-color: #243b53;
+  color: #e2e8f0;
+}
+html.dark .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+  background-color: #0d1a27;
+  border-color: #243b53;
+  color: #e2e8f0;
+}
+html.dark .select2-container--bootstrap-5 .select2-results__option--highlighted[aria-selected] {
+  background-color: var(--teal);
+  color: #fff;
+}

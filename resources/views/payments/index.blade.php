@@ -10,7 +10,21 @@
     </div>
 </div>
 
+{{-- History Pembayaran + Filter Per Bulan --}}
 <div class="card">
+    <div class="card-heading flex-wrap">
+        <div>
+            <h2>Riwayat Pembayaran</h2>
+            <p>Filter riwayat transaksi berdasarkan bulan pembayaran.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="history-month-filter" class="small text-muted mb-0">Filter Bulan:</label>
+            <input type="month" id="history-month-filter" class="form-control form-control-sm" style="width:auto;">
+            <button type="button" id="reset-history-filter" class="button button-secondary" style="min-height:32px;padding:0 12px;font-size:12px;">
+                Semua
+            </button>
+        </div>
+    </div>
     <div class="card-body p-4">
         <div class="table-wrap">
             <table id="payments-table" class="table table-hover w-100">
@@ -22,15 +36,25 @@
     </div>
 </div>
 
+{{-- Grafik Pendapatan + Filter Per Bulan --}}
 <div class="card mt-4">
-    <div class="card-heading">
+    <div class="card-heading flex-wrap">
         <div>
-            <h2>Total Pendapatan Sepanjang Waktu</h2>
-            <p>Akumulasi pembayaran berstatus lunas berdasarkan bulan transaksi.</p>
+            <h2>Grafik Pendapatan</h2>
+            <p>Akumulasi pembayaran berstatus lunas. Pilih bulan untuk melihat rincian harian.</p>
         </div>
-        <div class="text-end">
-            <span class="text-muted d-block" style="font-size:11px;">Total Keseluruhan</span>
-            <strong style="color:var(--teal);font-size:16px;">Rp {{ number_format($revenueChart['total'], 0, ',', '.') }}</strong>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <label for="chart-month-filter" class="small text-muted mb-0">Filter Bulan:</label>
+                <input type="month" id="chart-month-filter" class="form-control form-control-sm" style="width:auto;">
+                <button type="button" id="reset-chart-filter" class="button button-secondary" style="min-height:32px;padding:0 12px;font-size:12px;">
+                    Semua
+                </button>
+            </div>
+            <div class="text-end">
+                <span class="text-muted d-block" style="font-size:11px;" id="chart-total-label">Total Keseluruhan</span>
+                <strong style="color:var(--teal);font-size:16px;" id="chart-total-value">Rp {{ number_format($revenueChart['total'], 0, ',', '.') }}</strong>
+            </div>
         </div>
     </div>
     <div class="card-body p-4">
@@ -39,20 +63,71 @@
         </div>
     </div>
 </div>
+
+{{-- Recap Pendapatan Per Tahun --}}
+<div class="card mt-4">
+    <div class="card-heading">
+        <div>
+            <h2>Recap Pendapatan Per Tahun</h2>
+            <p>Ringkasan total pendapatan lunas dan jumlah transaksi setiap tahun.</p>
+        </div>
+        <span class="badge bg-info">{{ $yearlyRecap->count() }} tahun tercatat</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tahun</th>
+                    <th>Jumlah Transaksi Lunas</th>
+                    <th>Rata-rata / Transaksi</th>
+                    <th>Total Pendapatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($yearlyRecap as $recap)
+                <tr>
+                    <td><strong>{{ $recap['year'] }}</strong></td>
+                    <td>{{ $recap['count'] }} transaksi</td>
+                    <td>Rp {{ number_format($recap['count'] > 0 ? $recap['total'] / $recap['count'] : 0, 0, ',', '.') }}</td>
+                    <td><strong style="color:var(--teal);">Rp {{ number_format($recap['total'], 0, ',', '.') }}</strong></td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">Belum ada transaksi pembayaran berstatus lunas.</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
-$('#payments-table').DataTable({
-    processing: true, serverSide: true,
-    ajax: '{{ route('payments.index') }}',
+const paymentsTable = $('#payments-table').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+        url: '{{ route('payments.index') }}',
+        data: function (d) {
+            d.month = $('#history-month-filter').val();
+        }
+    },
     columns: [
         { data: 'booking_code' }, { data: 'guest_name' }, { data: 'amount_fmt' },
         { data: 'payment_method' }, { data: 'date_fmt' },
         { data: 'status_badge', orderable: false }, { data: 'action', orderable: false }
     ],
     language: { url: '//cdn.datatables.net/plug-ins/1.13.8/i18n/id.json' }
+});
+
+$('#history-month-filter').on('change', function () {
+    paymentsTable.ajax.reload();
+});
+$('#reset-history-filter').on('click', function () {
+    $('#history-month-filter').val('');
+    paymentsTable.ajax.reload();
 });
 
 $(document).on('click', '.btn-verify', function () {
@@ -64,15 +139,21 @@ $(document).on('click', '.btn-verify', function () {
     }); });
 });
 
-// All-time Revenue Bar Chart
+// Revenue Bar Chart with Per-Month Filter
 const revenueCtx = document.getElementById('revenue-chart');
+let revenueChartInstance = null;
+
 if (revenueCtx) {
-    new Chart(revenueCtx, {
+    const isDark = document.documentElement.classList.contains('dark');
+    const gridColor = isDark ? '#1e3247' : '#e7edf2';
+    const tickColor = isDark ? '#94a3b8' : '#536577';
+
+    revenueChartInstance = new Chart(revenueCtx, {
         type: 'bar',
         data: {
             labels: @json($revenueChart['labels']),
             datasets: [{
-                label: 'Total Pendapatan Sepanjang Waktu (Rp)',
+                label: @json($revenueChart['label']),
                 data: @json($revenueChart['values']),
                 backgroundColor: '#117c78',
                 hoverBackgroundColor: '#0d615f',
@@ -89,7 +170,7 @@ if (revenueCtx) {
                     display: true,
                     position: 'top',
                     labels: {
-                        color: '#536577',
+                        color: tickColor,
                         font: { family: '"DM Sans", Arial, sans-serif', size: 12, weight: '600' },
                         boxWidth: 36,
                         boxHeight: 12,
@@ -107,17 +188,17 @@ if (revenueCtx) {
             },
             scales: {
                 x: {
-                    grid: { color: '#e7edf2' },
+                    grid: { color: gridColor },
                     ticks: {
-                        color: '#536577',
+                        color: tickColor,
                         font: { family: '"DM Sans", Arial, sans-serif', size: 12 }
                     }
                 },
                 y: {
                     beginAtZero: true,
-                    grid: { color: '#e7edf2' },
+                    grid: { color: gridColor },
                     ticks: {
-                        color: '#6b7280',
+                        color: tickColor,
                         font: { family: '"DM Sans", Arial, sans-serif', size: 11 },
                         callback: function (value) {
                             return 'Rp ' + Number(value).toLocaleString('id-ID');
@@ -128,5 +209,26 @@ if (revenueCtx) {
         }
     });
 }
+
+function updateRevenueChart(monthVal) {
+    $.get('{{ route('payments.index') }}', { chart_only: 1, chart_month: monthVal }, function (res) {
+        if (!revenueChartInstance) return;
+        revenueChartInstance.data.labels = res.labels;
+        revenueChartInstance.data.datasets[0].data = res.values;
+        revenueChartInstance.data.datasets[0].label = res.label;
+        revenueChartInstance.update();
+
+        $('#chart-total-label').text(monthVal ? 'Total Bulan Terpilih' : 'Total Keseluruhan');
+        $('#chart-total-value').text('Rp ' + Number(res.total || 0).toLocaleString('id-ID'));
+    });
+}
+
+$('#chart-month-filter').on('change', function () {
+    updateRevenueChart($(this).val());
+});
+$('#reset-chart-filter').on('click', function () {
+    $('#chart-month-filter').val('');
+    updateRevenueChart('');
+});
 </script>
 @endpush

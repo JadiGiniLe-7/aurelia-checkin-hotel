@@ -14,9 +14,14 @@ class PaymentController extends Controller
 {
     public function index(Request $request)
     {
-        if ($request->ajax()) {
+        if ($request->ajax() && !$request->boolean('chart_only')) {
             $payments = Payment::with(['booking.guest', 'user'])
                 ->select('payments.*');
+
+            if ($request->filled('month') && preg_match('/^\d{4}-\d{2}$/', $request->month)) {
+                [$year, $month] = explode('-', $request->month);
+                $payments->whereYear('payment_date', $year)->whereMonth('payment_date', $month);
+            }
 
             return DataTables::of($payments)
                 ->addColumn('booking_code', fn($p) => $p->booking->booking_code)
@@ -38,19 +43,56 @@ class PaymentController extends Controller
                 ->rawColumns(['status_badge', 'action'])
                 ->make(true);
         }
+
         $paidPayments = Payment::where('status', 'paid')
             ->orderBy('payment_date')
             ->get(['amount', 'payment_date']);
 
-        $groupedRevenue = $paidPayments->groupBy(fn($p) => $p->payment_date->format('Y-m'));
+        $chartMonth = $request->input('chart_month');
+        $revenueChart = $this->buildRevenueChart($paidPayments, $chartMonth);
 
-        $revenueChart = [
-            'labels' => $groupedRevenue->map(fn($items) => $items->first()->payment_date->translatedFormat('M Y'))->values(),
-            'values' => $groupedRevenue->map(fn($items) => (float) $items->sum('amount'))->values(),
+        if ($request->boolean('chart_only')) {
+            return response()->json($revenueChart);
+        }
+
+        $yearlyRecap = $paidPayments
+            ->groupBy(fn($p) => $p->payment_date->format('Y'))
+            ->sortKeysDesc()
+            ->map(fn($items, $year) => [
+                'year'  => $year,
+                'count' => $items->count(),
+                'total' => (float) $items->sum('amount'),
+            ])
+            ->values();
+
+        return view('payments.index', compact('revenueChart', 'yearlyRecap'));
+    }
+
+    private function buildRevenueChart($paidPayments, ?string $chartMonth): array
+    {
+        if ($chartMonth && preg_match('/^\d{4}-\d{2}$/', $chartMonth)) {
+            [$year, $month] = explode('-', $chartMonth);
+            $filtered = $paidPayments->filter(
+                fn($p) => $p->payment_date->format('Y') === $year && $p->payment_date->format('m') === $month
+            );
+            $grouped = $filtered->groupBy(fn($p) => $p->payment_date->format('Y-m-d'));
+
+            return [
+                'labels' => $grouped->map(fn($items) => $items->first()->payment_date->translatedFormat('d M'))->values(),
+                'values' => $grouped->map(fn($items) => (float) $items->sum('amount'))->values(),
+                'total'  => (float) $filtered->sum('amount'),
+                'label'  => 'Pendapatan Harian (' . \Carbon\Carbon::createFromFormat('Y-m', $chartMonth)->translatedFormat('F Y') . ')',
+            ];
+        }
+
+        $grouped = $paidPayments->groupBy(fn($p) => $p->payment_date->format('Y-m'));
+
+        return [
+            'labels' => $grouped->map(fn($items) => $items->first()->payment_date->translatedFormat('M Y'))->values(),
+            'values' => $grouped->map(fn($items) => (float) $items->sum('amount'))->values(),
             'total'  => (float) $paidPayments->sum('amount'),
+            'label'  => 'Total Pendapatan Sepanjang Waktu (Rp)',
         ];
-
-        return view('payments.index', compact('revenueChart'));
     }
 
     public function create(Request $request)

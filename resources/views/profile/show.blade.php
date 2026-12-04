@@ -74,7 +74,7 @@
         <article class="card card-pad">
             <div class="card-heading" style="padding: 0 0 15px;">
                 <div>
-                    <h2>Hak Akses &amp; Role</h2>
+                    <h2>Hak Akses & Role</h2>
                     <p>Role dapat diatur oleh Administrator tanpa mengubah data pengguna.</p>
                 </div>
                 @role('admin')

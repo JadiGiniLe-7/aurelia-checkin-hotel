@@ -139,7 +139,7 @@
         </tr>
     </table>
 
-    <div class="section-title">Informasi Tamu &amp; Pemesanan</div>
+    <div class="section-title">Informasi Tamu & Pemesanan</div>
     <table class="info-table">
         <tr>
             <td class="info-label">Kode Booking</td>

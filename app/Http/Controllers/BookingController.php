@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BookingRequest;
-use App\Models\Booking;
 use App\Models\Guest;
+use App\Models\Booking;
 use App\Models\Room;
 use App\Support\StatusLabel;
 use Carbon\Carbon;
@@ -55,8 +55,9 @@ class BookingController extends Controller
 
     public function create()
     {
+        $guests = Guest::orderBy('name')->get(['id_guest', 'name', 'nik', 'phone']);
         $rooms = Room::with(['roomType', 'facilities'])->where('status', 'available')->get();
-        return view('bookings.create', compact('rooms'));
+        return view('bookings.create', compact('rooms', 'guests'));
     }
 
     public function store(BookingRequest $request)
